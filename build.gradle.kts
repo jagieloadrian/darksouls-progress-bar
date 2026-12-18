@@ -163,6 +163,7 @@ kover {
         }
         instrumentation {
             disabledForTestTasks.add("uiTest")
+            includedClasses.add("${project.group}.*")
         }
     }
     reports {
