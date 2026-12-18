@@ -1,76 +1,69 @@
 package com.github.jagieloadrian.darksoulsprogressbar.service
 
 import com.github.jagieloadrian.darksoulsprogressbar.utils.Names.CUSTOM_WIDGET_NAME
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import org.junit.jupiter.api.Test
 import javax.swing.ImageIcon
 
 class FireSpinnerWidgetTest {
-
     private val widget = FireSpinnerWidget()
 
     @Test
-    fun `should return expected ID`() {
-        //when
-        val actual = widget.ID()
+    fun `should return widget name when ID is requested`() {
+        // when
+        val result = widget.ID()
 
-        //then
-        actual shouldBe CUSTOM_WIDGET_NAME
+        // then
+        result shouldBe CUSTOM_WIDGET_NAME
     }
 
     @Test
-    fun `should return spinner presentation`() {
-        //when
-        val actual = widget.getPresentation()
+    fun `should return itself when presentation is requested`() {
+        // when
+        val result = widget.getPresentation()
 
-        //then
-        actual shouldNotBe null
-        actual.shouldBeInstanceOf<FireSpinnerWidget>()
+        // then
+        result shouldBeSameInstanceAs widget
     }
 
     @Test
-    fun `should return new instance of widget`() {
-        //when
-        val actual = widget.copy()
+    fun `should return new instance when copied`() {
+        // when
+        val result = widget.copy()
 
-        //then
-        actual shouldNotBeSameInstanceAs widget
-    }
-
-
-    @Test
-    fun `should return expected tooltip text`() {
-        //when
-        val actual = widget.getTooltipText()
-
-        //then
-        actual shouldBe CUSTOM_WIDGET_NAME
+        // then
+        result shouldNotBeSameInstanceAs widget
     }
 
     @Test
-    fun `should return image icon`() {
-        //when
-        val actual = widget.getIcon()
+    fun `should return widget name when tooltip is requested`() {
+        // when
+        val result = widget.getTooltipText()
 
-        //then
-        actual.shouldBeInstanceOf<ImageIcon>()
-        actual.description shouldContain "gif"
+        // then
+        result shouldBe CUSTOM_WIDGET_NAME
     }
 
     @Test
-    fun `should return action after click consumer`() {
-        //given
+    fun `should return gif icon when icon is requested`() {
+        // when
+        val result = widget.getIcon()
 
-        //when
-        val actual = widget.getClickConsumer()
-
-        //then
-        actual shouldNotBe null
+        // then
+        result.shouldBeInstanceOf<ImageIcon>().description shouldContain "gif"
     }
 
+    @Test
+    fun `should return click consumer when click handler is requested`() {
+        // when
+        val result = widget.getClickConsumer()
 
+        // then
+        result.shouldNotBeNull()
+    }
 }

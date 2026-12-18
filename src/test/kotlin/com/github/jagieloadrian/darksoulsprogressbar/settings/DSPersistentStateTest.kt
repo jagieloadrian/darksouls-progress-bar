@@ -2,67 +2,69 @@ package com.github.jagieloadrian.darksoulsprogressbar.settings
 
 import com.github.jagieloadrian.darksoulsprogressbar.model.Icons
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import org.junit.jupiter.api.Test
 
+private const val REMOVED_ICON = "/gif/removed.gif"
+
 class DSPersistentStateTest {
-
     @Test
-    fun `given a class instance when getState should not be null`() {
-        //given
-        val persistentState = DSPersistentState()
+    fun `should return itself when state is requested`() {
+        // given
+        val input = DSPersistentState()
 
-        //when
-        val actual = persistentState.state
+        // when
+        val result = input.state
 
-        //then
-        actual shouldNotBe null
+        // then
+        result shouldBeSameInstanceAs input
     }
 
     @Test
-    fun `iconPaths should be initialized from Icons entries`() {
-        val state = DSPersistentState()
+    fun `should select all icons when state is created`() {
+        // when
+        val result = DSPersistentState()
 
-        //
-        state.iconPaths shouldContain Icons.entries.random().path
+        // then
+        result.iconPaths shouldContainExactlyInAnyOrder Icons.entries.map { it.path }
+        result.animateOnFailedBuild shouldBe true
     }
 
     @Test
-    fun `animateOnFailedBuild should default to true`() {
-        val state = DSPersistentState()
-        state.animateOnFailedBuild shouldBe true
-    }
-
-    @Test
-    fun `loadState should copy values from another state`() {
-        val original = DSPersistentState().apply {
-            iconPaths.clear()
-            iconPaths.add(Icons.entries.first().path)
+    fun `should copy values when state is loaded`() {
+        // given
+        val input = DSPersistentState().apply {
+            iconPaths = mutableSetOf(Icons.entries.first().path)
             animateOnFailedBuild = false
         }
+        val result = DSPersistentState()
 
-        val target = DSPersistentState()
-        target.loadState(original)
+        // when
+        result.loadState(input)
 
-        target.iconPaths shouldContain Icons.entries.first().path
-        target.animateOnFailedBuild shouldBe false
+        // then
+        result.iconPaths shouldContain Icons.entries.first().path
+        result.animateOnFailedBuild shouldBe false
     }
 
     @Test
-    fun `loadState should drop removed icons and select newly added ones`() {
+    fun `should drop removed icons and select new ones when state is loaded`() {
+        // given
         val first = Icons.entries.first().path
-        val saved = DSPersistentState().apply {
-            iconPaths = mutableSetOf(first, "/gif/removed.gif")
-            knownIconPaths = mutableSetOf(first, "/gif/removed.gif")
+        val input = DSPersistentState().apply {
+            iconPaths = mutableSetOf(first, REMOVED_ICON)
+            knownIconPaths = mutableSetOf(first, REMOVED_ICON)
         }
+        val result = DSPersistentState()
 
-        val target = DSPersistentState()
-        target.loadState(saved)
+        // when
+        result.loadState(input)
 
-        target.iconPaths shouldNotContain "/gif/removed.gif"
-        target.iconPaths shouldContain Icons.entries.last().path
+        // then
+        result.iconPaths shouldNotContain REMOVED_ICON
+        result.iconPaths shouldContain Icons.entries.last().path
     }
-
 }

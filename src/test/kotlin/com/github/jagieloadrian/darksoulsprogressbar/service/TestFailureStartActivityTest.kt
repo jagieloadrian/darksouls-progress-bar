@@ -18,13 +18,11 @@ import org.junit.jupiter.api.Test
 class TestFailureStartActivityTest {
 
     @Test
-    fun `execute should subscribe DSFailingProcessHandler`(): Unit = runBlocking {
+    fun `should subscribe handler to execution topic when executed`(): Unit = runBlocking {
         // given
         val stubConnection = StubMessageBusConnection()
         val stubBus = StubMessageBus(stubConnection, null, true)
         val handler = mockk<DSFailingProcessHandler>(relaxed = true)
-
-        // mocks
         val project = mockk<Project>()
         every { project.messageBus } returns stubBus
 
@@ -34,10 +32,7 @@ class TestFailureStartActivityTest {
         activity.execute(project)
 
         // then
-        stubConnection.subs.size shouldBe 1
-
-        val (topic, listener) = stubConnection.subs.first()
-
+        val (topic, listener) = stubConnection.subs.single()
         topic shouldBe ExecutionManager.EXECUTION_TOPIC
         listener shouldBe handler
     }

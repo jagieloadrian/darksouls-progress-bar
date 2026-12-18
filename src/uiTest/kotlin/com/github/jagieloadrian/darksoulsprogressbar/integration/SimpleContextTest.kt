@@ -15,7 +15,7 @@ import java.nio.file.Paths
 class SimpleContextTest {
 
     @Test
-    fun `simple context test without prodżekto`() {
+    fun `should start IDE when plugin is installed without project`() {
         Starter.newContext(
             "Test Context",
             TestCase(IdeProductProvider.IC, projectInfo = NoProject)

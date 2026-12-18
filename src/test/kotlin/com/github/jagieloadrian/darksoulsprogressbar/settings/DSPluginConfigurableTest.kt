@@ -53,46 +53,58 @@ class DSPluginConfigurableTest {
     }
 
     @Test
-    fun `getDisplayName returns SETTINGS_NAME`() {
+    fun `should return settings name when display name is requested`() {
+        // given
         val configurable = DSPluginConfigurable(configPanel, persistence)
-        configurable.displayName shouldBe SETTINGS_NAME
+
+        // when
+        val result = configurable.displayName
+
+        // then
+        result shouldBe SETTINGS_NAME
     }
 
     @Test
-    fun `createComponent calls getPanel and registers animation listener`() {
+    fun `should build panel and listen to animation checkbox when component is created`() {
+        // given
         val configurable = DSPluginConfigurable(configPanel, persistence)
 
+        // when
         configurable.createComponent()
 
-        verify { configPanel.getPanel(any(), persistence, any()) }
-
+        // then
+        verify(exactly = 1) { configPanel.getPanel(any(), persistence, any()) }
         animationCheckBox.actionListeners shouldHaveSize 1
     }
 
     @Test
-    fun `isModified returns true when icon checkbox is toggled`() {
+    fun `should be modified when icon checkbox is toggled`() {
+        // given
         val configurable = DSPluginConfigurable(configPanel, persistence)
         configurable.createComponent()
 
+        // when
         panelCheckBox1.isSelected = true
 
+        // then
         configurable.isModified() shouldBe true
     }
 
     @Test
-    fun `reset restores icon checkboxes and animation state from persistence`() {
+    fun `should restore checkboxes from persistence when reset`() {
+        // given
         val configurable = DSPluginConfigurable(configPanel, persistence)
         configurable.createComponent()
-
         panelCheckBox1.isSelected = true
         panelCheckBox2.isSelected = false
         animationCheckBox.isSelected = false
-
         every { persistence.iconPaths } returns mutableSetOf("/icons/blue.svg")
         every { persistence.animateOnFailedBuild } returns true
 
+        // when
         configurable.reset()
 
+        // then
         panelCheckBox1.isSelected shouldBe false
         panelCheckBox2.isSelected shouldBe true
         animationCheckBox.isSelected shouldBe true

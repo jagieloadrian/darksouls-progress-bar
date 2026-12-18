@@ -62,7 +62,7 @@ class DSPluginSettingUITest {
     }
 
     @Test
-    fun `opening setting and check the ds settings tab behaviour and savings options`() {
+    fun `should keep icons disabled when settings are applied and reopened`() {
         run.driver.withContext {
             ideFrame {
                 waitForProjectOpen(1.minutes)
@@ -72,17 +72,14 @@ class DSPluginSettingUITest {
                 lateinit var switchedOffOptions: List<UiComponent>
                 settingsDialog {
                     openTreeSettingsSection(SETTINGS_NAME)
-                    //checking name on top of custom settings
                     val breadcrumbs = x(xQuery { byVisibleText(SETTINGS_NAME) })
                     breadcrumbs.getAllTexts().asString() shouldContain SETTINGS_NAME
-                    // Get info about options (list of checkboxes, all should be enabled
                     val options = getOptions()
                     val allOptions = options.size
                     val enabledOptions = options
                         .map { it.checkBox() }
                         .count { it.isSelected() }
                     allOptions shouldBe enabledOptions
-                    // switch off 3 randomly, selected should be less than all options
                     switchedOffOptions = options
                         .shuffled()
                         .take(3)
@@ -92,12 +89,10 @@ class DSPluginSettingUITest {
                         .map { it.checkBox() }
                         .count { it.isSelected() }
                     enabledOptionsAfterClick shouldNotBe allOptions
-                    //applied and ok custom settings
                     applyButton.click()
                     okButton.click()
                 }
 
-                //open again settings and check if the same options are disabled
                 openSettingsDialog()
                 settingsDialog {
                     openTreeSettingsSection(SETTINGS_NAME)
