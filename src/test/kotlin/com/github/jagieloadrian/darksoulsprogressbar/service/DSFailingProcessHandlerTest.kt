@@ -1,74 +1,39 @@
 package com.github.jagieloadrian.darksoulsprogressbar.service
 
-import com.github.jagieloadrian.darksoulsprogressbar.ui.TestFailureWindowApi
-import com.intellij.openapi.application.Application
-import com.intellij.openapi.application.ApplicationManager
+import com.intellij.execution.executors.DefaultDebugExecutor
+import com.intellij.execution.executors.DefaultRunExecutor
 import io.kotest.matchers.shouldBe
-import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class DSFailingProcessHandlerTest {
+    private var shownCount = 0
+    private val handler = DSFailingProcessHandler { shownCount++ }
 
-    private val application = mockk<Application>(relaxed = true)
+    @Test
+    fun `should show failure window when run process exits with error`() {
+        // when
+        handler.processTerminated(DefaultRunExecutor.EXECUTOR_ID, mockk(), mockk(), exitCode = -1)
 
-    @BeforeEach
-    fun setup() {
-        mockkStatic(ApplicationManager::class)
-        every { ApplicationManager.getApplication() } returns application
-    }
-
-    @AfterEach
-    fun teardown() {
-        unmockkStatic(ApplicationManager::class)
+        // then
+        shownCount shouldBe 1
     }
 
     @Test
-    fun `should show window when exitCode != 0 and executor Run`() {
-        val window = StubTestFailureWindow()
-        val handler = DSFailingProcessHandler(window)
+    fun `should not show failure window when exit code is zero`() {
+        // when
+        handler.processTerminated(DefaultRunExecutor.EXECUTOR_ID, mockk(), mockk(), exitCode = 0)
 
-        handler.shouldShowWindow(-1, "Run") shouldBe true
+        // then
+        shownCount shouldBe 0
     }
 
     @Test
-    fun `should NOT show failure window for exitCode 0`() {
-        val window = StubTestFailureWindow()
-        val handler = DSFailingProcessHandler(window)
+    fun `should not show failure window when executor is debug`() {
+        // when
+        handler.processTerminated(DefaultDebugExecutor.EXECUTOR_ID, mockk(), mockk(), exitCode = -1)
 
-        handler.processTerminated(
-            executorId = "Run",
-            env = mockk(),
-            handler = mockk(),
-            exitCode = 0
-        )
-
-        window.showCalled shouldBe false
-    }
-
-    @Test
-    fun `should NOT show failure window when executor is not Run`() {
-        val window = StubTestFailureWindow()
-        val handler = DSFailingProcessHandler(window)
-
-        handler.processTerminated(
-            executorId = "Debug",
-            env = mockk(),
-            handler = mockk(),
-            exitCode = -1
-        )
-
-        window.showCalled shouldBe false
-    }
-}
-
-class StubTestFailureWindow : TestFailureWindowApi {
-    var showCalled = false
-    override fun show() {
-        showCalled = true
+        // then
+        shownCount shouldBe 0
     }
 }

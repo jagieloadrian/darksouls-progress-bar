@@ -1,32 +1,41 @@
 package com.github.jagieloadrian.darksoulsprogressbar.ui
 
 import com.github.jagieloadrian.darksoulsprogressbar.settings.DSPersistentState
-import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.util.messages.MessageBus
-import com.intellij.util.messages.MessageBusConnection
-import io.kotest.assertions.throwables.shouldNotThrowAny
+import com.intellij.openapi.ui.popup.JBPopupFactory
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 
 class TestFailureWindowUITest {
+    private val state = DSPersistentState()
+    private val application = mockk<Application>(relaxed = true)
+
+    @BeforeEach
+    fun setUp() {
+        every { application.getService(DSPersistentState::class.java) } returns state
+        mockkStatic(ApplicationManager::class)
+        every { ApplicationManager.getApplication() } returns application
+    }
+
+    @AfterEach
+    fun tearDown() = unmockkStatic(ApplicationManager::class)
 
     @Test
-    fun `show does nothing when animation is disabled`() {
-        val state = DSPersistentState().apply { animateOnFailedBuild = false }
-        val bus = mockk<MessageBus> {
-            every { connect(any<Disposable>()) } returns mockk<MessageBusConnection>(relaxed = true)
-        }
-        val app = mockk<Application> {
-            every { messageBus } returns bus
-            every { getService(DSPersistentState::class.java) } returns state
-        }
-        Mockito.mockStatic(ApplicationManager::class.java).use {
-            it.`when`<Application> { ApplicationManager.getApplication() }.thenReturn(app)
-            shouldNotThrowAny { TestFailureWindowUI.show() }
-        }
+    fun `should not open popup when animation is disabled`() {
+        // given
+        state.animateOnFailedBuild = false
+
+        // when
+        TestFailureWindowUI().show()
+
+        // then
+        verify(exactly = 0) { application.getService(JBPopupFactory::class.java) }
     }
 }

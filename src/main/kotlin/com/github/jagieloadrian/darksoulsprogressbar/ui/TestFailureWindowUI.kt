@@ -1,10 +1,9 @@
 package com.github.jagieloadrian.darksoulsprogressbar.ui
 
 import com.github.jagieloadrian.darksoulsprogressbar.settings.DSPersistentState
-import com.github.jagieloadrian.darksoulsprogressbar.settings.DSSettingsListener
 import com.github.jagieloadrian.darksoulsprogressbar.utils.Items
 import com.github.jagieloadrian.darksoulsprogressbar.utils.Names
-import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
@@ -23,34 +22,15 @@ import javax.swing.JPanel
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 
-interface TestFailureWindowApi{
-    fun show()
-}
+private const val FALLBACK_CLOSE_MS = 3000
 
-object TestFailureWindowUI : TestFailureWindowApi{
-    private var shouldShow: Boolean? = null
+@Service(Service.Level.APP)
+class TestFailureWindowUI {
     private var popup: JBPopup? = null
     private var clip: Clip? = null
 
-    init {
-        ApplicationManager.getApplication()
-            .messageBus
-            .connect(ApplicationManager.getApplication())
-            .subscribe(
-                DSSettingsListener.TOPIC,
-                object : DSSettingsListener {
-                    override fun settingsChanged(newState: DSPersistentState) {
-                        shouldShow = newState.animateOnFailedBuild
-                    }
-                })
-    }
-
-    override fun show() {
-        if (shouldShow == null) {
-            shouldShow = DSPersistentState.getInstance().animateOnFailedBuild
-        }
-        if (shouldShow != true) return
-        if (popup != null) return
+    fun show() {
+        if (!DSPersistentState.getInstance().animateOnFailedBuild || popup != null) return
 
         val death = Items.DEATHS.random()
         val gifUrl = javaClass.getResource(death.gif) ?: return
@@ -64,7 +44,7 @@ object TestFailureWindowUI : TestFailureWindowApi{
                 accessibleContext.accessibleName = Names.TEST_FAILURE_WINDOW_NAME
                 addMouseListener(object : MouseAdapter() {
                     override fun mouseClicked(e: MouseEvent?) {
-                        TestFailureWindowUI.hide()
+                        this@TestFailureWindowUI.hide()
                         super.mouseClicked(e)
                     }
                 })
@@ -112,8 +92,6 @@ object TestFailureWindowUI : TestFailureWindowApi{
             Timer(FALLBACK_CLOSE_MS) { hide() }.apply { isRepeats = false }.start()
         }
     }
-
-    private const val FALLBACK_CLOSE_MS = 3000
 
     private fun hide() {
         popup?.cancel()
