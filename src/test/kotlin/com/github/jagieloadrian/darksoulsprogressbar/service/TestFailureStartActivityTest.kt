@@ -45,13 +45,14 @@ class TestFailureStartActivityTest {
 
 class StubMessageBusConnection : SimpleMessageBusConnection, MessageBusConnection {
     val subs = mutableListOf<Pair<Topic<*>, Any>>()
+    var disconnected = false
 
     override fun <L : Any> subscribe(topic: Topic<L>, handler: L) {
         subs += topic to handler as Any
     }
 
     override fun disconnect() {
-        //nothing
+        disconnected = true
     }
 
     override fun <L : Any> subscribe(topic: Topic<L>) {
