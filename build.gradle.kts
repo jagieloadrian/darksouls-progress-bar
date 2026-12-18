@@ -1,3 +1,4 @@
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
@@ -171,6 +172,12 @@ kover {
         total {
             xml {
                 onCheck = true
+            }
+        }
+        verify {
+            rule {
+                minBound(80)
+                minBound(75, CoverageUnit.BRANCH)
             }
         }
     }
