@@ -244,6 +244,7 @@ tasks {
                 .asFile.absolutePath + "/allure-results",
             "uiPlatformBuildVersion" to providers.gradleProperty("uiPlatformBuildVersion").get(),
             "idea.test.cyclic.buffer.size" to "0",
+            "junit.jupiter.extensions.autodetection.exclude" to "com.intellij.testFramework.junit5.impl.ThreadLeakTrackerExtension",
         )
 
         jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.desktop/javax.swing=ALL-UNNAMED")
