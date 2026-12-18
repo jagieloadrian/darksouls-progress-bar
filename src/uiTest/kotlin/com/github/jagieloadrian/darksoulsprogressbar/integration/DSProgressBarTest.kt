@@ -48,19 +48,23 @@ class DSProgressBarTest {
         @BeforeAll
         @JvmStatic
         fun `loading project into ide`() {
-            project = LocalProjectInfo(
-                Path("src/uiTest/resources/project/WebSocketEcho"),
-                isReusable = true, description = "Simple kotlin project with ktor"
-            )
-            run = Starter.newContext(
-                "Test Context",
-                TestCase(IdeProductProvider.IU, projectInfo = project)
-                    .withVersion("2025.3")
-            ).applyIf(true) {
-                val pluginPath = System.getProperty("path.to.build.plugin")
-                PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
-                this
-            }.runIdeWithDriver()
+            project =
+                LocalProjectInfo(
+                    Path("src/uiTest/resources/project/WebSocketEcho"),
+                    isReusable = true,
+                    description = "Simple kotlin project with ktor",
+                )
+            run =
+                Starter
+                    .newContext(
+                        "Test Context",
+                        TestCase(IdeProductProvider.IU, projectInfo = project)
+                            .withVersion("2025.3"),
+                    ).applyIf(true) {
+                        val pluginPath = System.getProperty("path.to.build.plugin")
+                        PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
+                        this
+                    }.runIdeWithDriver()
         }
 
         @AfterAll
@@ -68,7 +72,6 @@ class DSProgressBarTest {
         fun `closing ide after test`() {
             run.closeIdeAndWait()
         }
-
     }
 
     @Test

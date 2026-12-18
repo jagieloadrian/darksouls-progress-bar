@@ -13,41 +13,43 @@ class DSPluginConfigurable(
     private val configPanel: DSPluginConfiguratorApi = DSPluginConfiguratorUI,
     private val persistence: DSPersistentState = DSPersistentState.getInstance(),
 ) : Configurable {
-
     private val checkboxMap = mutableMapOf<String, JCheckBox>()
     private var animationStatus = persistence.animateOnFailedBuild
     private lateinit var animationCheckBox: JCheckBox
 
-
     override fun getDisplayName(): @NlsContexts.ConfigurableName String = SETTINGS_NAME
 
     override fun createComponent(): JComponent {
-        val result = configPanel.getPanel(animationStatus, persistence) { path, checkBox ->
-            checkboxMap[path] = checkBox
-        }
-
-        animationCheckBox = result.animationCheckBox.also {
-            it.addActionListener {
-                animationStatus = animationCheckBox.isSelected
+        val result =
+            configPanel.getPanel(animationStatus, persistence) { path, checkBox ->
+                checkboxMap[path] = checkBox
             }
-        }
+
+        animationCheckBox =
+            result.animationCheckBox.also {
+                it.addActionListener {
+                    animationStatus = animationCheckBox.isSelected
+                }
+            }
         return result.panel
     }
 
     override fun isModified(): Boolean {
         val selectedNow = checkboxMap.filterValues { it.isSelected }.keys
         return persistence.iconPaths != selectedNow.toSet() ||
-                persistence.animateOnFailedBuild != animationStatus
+            persistence.animateOnFailedBuild != animationStatus
     }
 
     override fun apply() {
-        persistence.iconPaths = checkboxMap
-            .filterValues { it.isSelected }
-            .keys
-            .toMutableSet()
+        persistence.iconPaths =
+            checkboxMap
+                .filterValues { it.isSelected }
+                .keys
+                .toMutableSet()
         persistence.animateOnFailedBuild = animationStatus
 
-        ApplicationManager.getApplication()
+        ApplicationManager
+            .getApplication()
             .messageBus
             .syncPublisher(DSSettingsListener.TOPIC)
             .settingsChanged(persistence)

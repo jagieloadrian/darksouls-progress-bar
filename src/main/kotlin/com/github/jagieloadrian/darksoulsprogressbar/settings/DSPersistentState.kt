@@ -10,11 +10,10 @@ import com.intellij.util.xmlb.XmlSerializerUtil
 
 @State(
     name = "DS Progress Bar Setting",
-    storages = [Storage("DSPluginSettings.xml")]
+    storages = [Storage("DSPluginSettings.xml")],
 )
 @Service(Service.Level.APP)
 class DSPersistentState : PersistentStateComponent<DSPersistentState> {
-
     var iconPaths: MutableSet<String> = Icons.entries.map { it.path }.toMutableSet()
     var knownIconPaths: MutableSet<String> = iconPaths.toMutableSet()
     var animateOnFailedBuild: Boolean = true
@@ -31,5 +30,4 @@ class DSPersistentState : PersistentStateComponent<DSPersistentState> {
     companion object {
         fun getInstance(): DSPersistentState = ApplicationManager.getApplication().getService(DSPersistentState::class.java)
     }
-
 }

@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.changelog)
     alias(libs.plugins.qodana)
     alias(libs.plugins.kover)
+    alias(libs.plugins.ktlint)
     idea
 }
 
@@ -17,7 +18,7 @@ version = providers.gradleProperty("pluginVersion").get()
 kotlin {
     jvmToolchain(21)
     compilerOptions {
-        freeCompilerArgs.add("-Xjvm-default=all")
+        allWarningsAsErrors = true
     }
 }
 
@@ -84,11 +85,11 @@ dependencies {
 
         testFramework(
             TestFrameworkType.Starter,
-            configurationName = "uiTestImplementation"
+            configurationName = "uiTestImplementation",
         )
         testFramework(
             TestFrameworkType.JUnit5,
-            configurationName = "uiTestImplementation"
+            configurationName = "uiTestImplementation",
         )
     }
 }
@@ -98,29 +99,31 @@ intellijPlatform {
         name = providers.gradleProperty("pluginName")
         version = providers.gradleProperty("pluginVersion")
 
-        description = providers.fileContents(layout.projectDirectory.file("README.md")).asText.map {
-            val start = "<!-- Plugin description -->"
-            val end = "<!-- Plugin description end -->"
+        description =
+            providers.fileContents(layout.projectDirectory.file("README.md")).asText.map {
+                val start = "<!-- Plugin description -->"
+                val end = "<!-- Plugin description end -->"
 
-            with(it.lines()) {
-                if (!containsAll(listOf(start, end))) {
-                    throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
+                with(it.lines()) {
+                    if (!containsAll(listOf(start, end))) {
+                        throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
+                    }
+                    subList(indexOf(start) + 1, indexOf(end)).joinToString("\n").let(::markdownToHTML)
                 }
-                subList(indexOf(start) + 1, indexOf(end)).joinToString("\n").let(::markdownToHTML)
             }
-        }
 
         val changelog = project.changelog
-        changeNotes = providers.gradleProperty("pluginVersion").map { pluginVersion ->
-            with(changelog) {
-                renderItem(
-                    (getOrNull(pluginVersion) ?: getUnreleased())
-                        .withHeader(false)
-                        .withEmptySections(false),
-                    Changelog.OutputType.HTML,
-                )
+        changeNotes =
+            providers.gradleProperty("pluginVersion").map { pluginVersion ->
+                with(changelog) {
+                    renderItem(
+                        (getOrNull(pluginVersion) ?: getUnreleased())
+                            .withHeader(false)
+                            .withEmptySections(false),
+                        Changelog.OutputType.HTML,
+                    )
+                }
             }
-        }
 
         ideaVersion {
             sinceBuild = providers.gradleProperty("pluginSinceBuild")
@@ -136,8 +139,10 @@ intellijPlatform {
 
     publishing {
         token = providers.environmentVariable("PUBLISH_TOKEN")
-        channels = providers.gradleProperty("pluginVersion")
-            .map { listOf(it.substringAfter('-', "").substringBefore('.').ifEmpty { "default" }) }
+        channels =
+            providers
+                .gradleProperty("pluginVersion")
+                .map { listOf(it.substringAfter('-', "").substringBefore('.').ifEmpty { "default" }) }
     }
 
     pluginVerification {
@@ -182,7 +187,7 @@ tasks {
         systemProperties(
             "ide.native.launcher" to true,
             "ide.show.tips.on.startup.default.value" to false,
-            "jb.consents.confirmation.enabled" to false
+            "jb.consents.confirmation.enabled" to false,
         )
         maxHeapSize = "2g"
     }
@@ -214,11 +219,22 @@ tasks {
         maxHeapSize = "4g"
 
         systemProperties(
-            "path.to.build.plugin" to buildPlugin.get().archiveFile.get().asFile.absolutePath,
-            "idea.home.path" to prepareTestSandbox.get().getDestinationDir().parentFile.absolutePath,
-            "allure.results.directory" to project.layout.buildDirectory.get().asFile.absolutePath + "/allure-results",
+            "path.to.build.plugin" to
+                buildPlugin
+                    .get()
+                    .archiveFile
+                    .get()
+                    .asFile.absolutePath,
+            "idea.home.path" to
+                prepareTestSandbox
+                    .get()
+                    .getDestinationDir()
+                    .parentFile.absolutePath,
+            "allure.results.directory" to project.layout.buildDirectory
+                .get()
+                .asFile.absolutePath + "/allure-results",
             "uiPlatformBuildVersion" to providers.gradleProperty("uiPlatformBuildVersion").get(),
-            "idea.test.cyclic.buffer.size" to "0"
+            "idea.test.cyclic.buffer.size" to "0",
         )
 
         jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.desktop/javax.swing=ALL-UNNAMED")
@@ -231,8 +247,11 @@ tasks {
         group = "verification"
         onlyIf { System.getProperty("os.name").lowercase().contains("linux") }
         commandLine(
-            "xvfb-run", "--auto-servernum",
-            "./gradlew", "uiTest", "--console=plain"
+            "xvfb-run",
+            "--auto-servernum",
+            "./gradlew",
+            "uiTest",
+            "--console=plain",
         )
     }
 }

@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NonNls
 
 class DSSpinnerStatusBarFactory : StatusBarWidgetFactory {
     override fun getId(): @NonNls String = CUSTOM_WIDGET_NAME
+
     override fun getDisplayName(): @NlsContexts.ConfigurableName String = CUSTOM_WIDGET_NAME
 
     override fun createWidget(

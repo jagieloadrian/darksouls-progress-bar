@@ -11,8 +11,9 @@ object Items {
     val SMALL_BONFIRE_GIF: String = gifs.getValue("smallBonfire")
     val BACKGROUND_PROGRESS_BAR_GIF: String = gifs.getValue("backgroundProgressBar")
 
-    val DEATHS: List<Death> = (config["deaths"] as List<Map<String, String>>)
-        .map { Death(it.getValue("gif"), it.getValue("sound")) }
+    val DEATHS: List<Death> =
+        (config["deaths"] as List<Map<String, String>>)
+            .map { Death(it.getValue("gif"), it.getValue("sound")) }
 
     val DS_ONE_SOUNDTRACK: String = soundtrack.getValue("dsOne")
     val DS_TWO_SOUNDTRACK: String = soundtrack.getValue("dsTwo")

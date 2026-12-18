@@ -38,36 +38,43 @@ class TestFailureWindowUI {
 
         val icon = ImageIcon(gifUrl)
 
-        val panel = JPanel().apply {
-            preferredSize = Dimension(icon.iconWidth, icon.iconHeight)
-            val label = JLabel(icon).apply {
-                accessibleContext.accessibleName = Names.TEST_FAILURE_WINDOW_NAME
-                addMouseListener(object : MouseAdapter() {
-                    override fun mouseClicked(e: MouseEvent?) {
-                        this@TestFailureWindowUI.hide()
-                        super.mouseClicked(e)
+        val panel =
+            JPanel().apply {
+                preferredSize = Dimension(icon.iconWidth, icon.iconHeight)
+                val label =
+                    JLabel(icon).apply {
+                        accessibleContext.accessibleName = Names.TEST_FAILURE_WINDOW_NAME
+                        addMouseListener(
+                            object : MouseAdapter() {
+                                override fun mouseClicked(e: MouseEvent?) {
+                                    this@TestFailureWindowUI.hide()
+                                    super.mouseClicked(e)
+                                }
+                            },
+                        )
                     }
-                })
+                add(label)
             }
-            add(label)
-        }
 
-        popup = JBPopupFactory.getInstance()
-            .createComponentPopupBuilder(panel, null)
-            .apply {
-                setResizable(false)
-                setMovable(false)
-                setRequestFocus(true)
-                setCancelOnClickOutside(true)
-                setShowBorder(false)
-            }
-            .createPopup()
+        popup =
+            JBPopupFactory
+                .getInstance()
+                .createComponentPopupBuilder(panel, null)
+                .apply {
+                    setResizable(false)
+                    setMovable(false)
+                    setRequestFocus(true)
+                    setCancelOnClickOutside(true)
+                    setShowBorder(false)
+                }.createPopup()
 
-        popup?.addListener(object : JBPopupListener {
-            override fun onClosed(event: LightweightWindowEvent) {
-                hide()
-            }
-        })
+        popup?.addListener(
+            object : JBPopupListener {
+                override fun onClosed(event: LightweightWindowEvent) {
+                    hide()
+                }
+            },
+        )
 
         popup?.showInFocusCenter()
         playSoundAndClose(soundUrl = soundUrl)

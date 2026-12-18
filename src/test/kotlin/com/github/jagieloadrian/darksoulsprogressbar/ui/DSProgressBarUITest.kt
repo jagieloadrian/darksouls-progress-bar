@@ -1,10 +1,10 @@
 package com.github.jagieloadrian.darksoulsprogressbar.ui
 
+import com.github.jagieloadrian.darksoulsprogressbar.service.StubMessageBusConnection
 import com.github.jagieloadrian.darksoulsprogressbar.settings.DSPersistentState
 import com.github.jagieloadrian.darksoulsprogressbar.settings.DSSettingsListener
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.application.ApplicationManager
-import com.github.jagieloadrian.darksoulsprogressbar.service.StubMessageBusConnection
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -46,7 +46,11 @@ class DSProgressBarUITest {
     fun `should accept settings change when new icon selection is empty`() {
         // given
         DSProgressBarUI()
-        val listener = connection.subs.single().second.shouldBeInstanceOf<DSSettingsListener>()
+        val listener =
+            connection.subs
+                .single()
+                .second
+                .shouldBeInstanceOf<DSSettingsListener>()
         val input = DSPersistentState().apply { iconPaths = mutableSetOf() }
 
         // when & then

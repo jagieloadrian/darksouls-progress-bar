@@ -13,17 +13,18 @@ import java.nio.file.Paths
 
 @Tag("ui")
 class SimpleContextTest {
-
     @Test
     fun `should start IDE when plugin is installed without project`() {
-        Starter.newContext(
-            "Test Context",
-            TestCase(IdeProductProvider.IC, projectInfo = NoProject)
-                .withVersion("2024.1")
-        ).applyIf(true) {
-            val pluginPath = System.getProperty("path.to.build.plugin")
-            PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
-            this
-        }.runIdeWithDriver().useDriverAndCloseIde {  }
+        Starter
+            .newContext(
+                "Test Context",
+                TestCase(IdeProductProvider.IC, projectInfo = NoProject)
+                    .withVersion("2024.1"),
+            ).applyIf(true) {
+                val pluginPath = System.getProperty("path.to.build.plugin")
+                PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
+                this
+            }.runIdeWithDriver()
+            .useDriverAndCloseIde { }
     }
 }

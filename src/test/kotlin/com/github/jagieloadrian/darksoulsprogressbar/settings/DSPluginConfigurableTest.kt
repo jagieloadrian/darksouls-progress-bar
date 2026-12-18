@@ -18,7 +18,6 @@ import javax.swing.JCheckBox
 import javax.swing.JPanel
 
 class DSPluginConfigurableTest {
-
     private val persistence = mockk<DSPersistentState>(relaxed = true)
     private val configPanel = mockk<DSPluginConfiguratorApi>()
     private val publisher = mockk<DSSettingsListener>(relaxed = true)

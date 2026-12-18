@@ -36,10 +36,11 @@ class DSPersistentStateTest {
     @Test
     fun `should copy values when state is loaded`() {
         // given
-        val input = DSPersistentState().apply {
-            iconPaths = mutableSetOf(Icons.entries.first().path)
-            animateOnFailedBuild = false
-        }
+        val input =
+            DSPersistentState().apply {
+                iconPaths = mutableSetOf(Icons.entries.first().path)
+                animateOnFailedBuild = false
+            }
         val result = DSPersistentState()
 
         // when
@@ -54,10 +55,11 @@ class DSPersistentStateTest {
     fun `should drop removed icons and select new ones when state is loaded`() {
         // given
         val first = Icons.entries.first().path
-        val input = DSPersistentState().apply {
-            iconPaths = mutableSetOf(first, REMOVED_ICON)
-            knownIconPaths = mutableSetOf(first, REMOVED_ICON)
-        }
+        val input =
+            DSPersistentState().apply {
+                iconPaths = mutableSetOf(first, REMOVED_ICON)
+                knownIconPaths = mutableSetOf(first, REMOVED_ICON)
+            }
         val result = DSPersistentState()
 
         // when

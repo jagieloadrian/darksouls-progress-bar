@@ -17,11 +17,16 @@ import java.net.URI
 import javax.swing.Icon
 import javax.swing.ImageIcon
 
-class FireSpinnerWidget : StatusBarWidget.Multiframe, StatusBarWidget.IconPresentation {
-    private val soundtracks = listOf(
-        DS_ONE_SOUNDTRACK, DS_TWO_SOUNDTRACK,
-        DS_THREE_SOUNDTRACK, ELDEN_RING_SOUNDTRACK
-    )
+class FireSpinnerWidget :
+    StatusBarWidget.Multiframe,
+    StatusBarWidget.IconPresentation {
+    private val soundtracks =
+        listOf(
+            DS_ONE_SOUNDTRACK,
+            DS_TWO_SOUNDTRACK,
+            DS_THREE_SOUNDTRACK,
+            ELDEN_RING_SOUNDTRACK,
+        )
     private val fireSpinner: ImageIcon = ImageIcon(javaClass.getResource(SMALL_BONFIRE_GIF))
 
     override fun ID(): @NonNls String = CUSTOM_WIDGET_NAME
@@ -34,14 +39,15 @@ class FireSpinnerWidget : StatusBarWidget.Multiframe, StatusBarWidget.IconPresen
 
     override fun getTooltipText(): @NlsContexts.Tooltip String = CUSTOM_WIDGET_NAME
 
-    override fun getClickConsumer(): Consumer<MouseEvent> = Consumer {
-        try {
-            val url = URI(soundtracks.random())
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().browse(url)
+    override fun getClickConsumer(): Consumer<MouseEvent> =
+        Consumer {
+            try {
+                val url = URI(soundtracks.random())
+                if (Desktop.isDesktopSupported()) {
+                    Desktop.getDesktop().browse(url)
+                }
+            } catch (e: Exception) {
+                thisLogger().warn("Cannot open soundtrack link", e)
             }
-        } catch (e: Exception) {
-            thisLogger().warn("Cannot open soundtrack link", e)
         }
-    }
 }
