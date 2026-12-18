@@ -1,10 +1,6 @@
 gifs:
-  youDied: /gif/you_died.gif
   smallBonfire: /gif/bonfire_darksouls_small.gif
   backgroundProgressBar: /gif/toxic_cloud.gif
-
-sound:
-  youDied: /sound/you_died.wav
 
 deaths:
   - gif: /gif/you_died.gif

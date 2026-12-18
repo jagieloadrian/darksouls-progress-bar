@@ -15,13 +15,7 @@ class DSSpinnerStatusBarFactory : StatusBarWidgetFactory {
     override fun createWidget(
         project: Project,
         scope: CoroutineScope,
-    ): StatusBarWidget {
-        return FireSpinnerWidget()
-    }
-
-    override fun disposeWidget(widget: StatusBarWidget) {
-        super.disposeWidget(widget)
-    }
+    ): StatusBarWidget = FireSpinnerWidget()
 
     override fun isEnabledByDefault(): Boolean = true
 

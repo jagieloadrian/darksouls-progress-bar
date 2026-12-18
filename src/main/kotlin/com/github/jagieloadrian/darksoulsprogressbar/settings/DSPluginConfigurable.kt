@@ -19,9 +19,7 @@ class DSPluginConfigurable(
     private lateinit var animationCheckBox: JCheckBox
 
 
-    override fun getDisplayName(): @NlsContexts.ConfigurableName String {
-        return SETTINGS_NAME
-    }
+    override fun getDisplayName(): @NlsContexts.ConfigurableName String = SETTINGS_NAME
 
     override fun createComponent(): JComponent {
         val result = configPanel.getPanel(animationStatus, persistence) { path, checkBox ->

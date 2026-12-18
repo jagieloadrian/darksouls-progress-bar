@@ -16,7 +16,7 @@ class ConfigLoadingTest {
 
     @Test
     fun `items yaml loads all constants`() {
-        Items.YOU_DIED_GIF shouldBe "/gif/you_died.gif"
+        Items.SMALL_BONFIRE_GIF shouldBe "/gif/bonfire_darksouls_small.gif"
         Items.DEATHS.size shouldBe 2
         Items.ELDEN_RING_SOUNDTRACK shouldNotBe null
     }

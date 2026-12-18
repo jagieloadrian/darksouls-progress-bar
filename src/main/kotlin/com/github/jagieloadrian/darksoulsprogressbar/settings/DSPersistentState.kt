@@ -19,9 +19,7 @@ class DSPersistentState : PersistentStateComponent<DSPersistentState> {
     var knownIconPaths: MutableSet<String> = iconPaths.toMutableSet()
     var animateOnFailedBuild: Boolean = true
 
-    override fun getState(): DSPersistentState {
-        return this
-    }
+    override fun getState(): DSPersistentState = this
 
     override fun loadState(state: DSPersistentState) {
         XmlSerializerUtil.copyBean(state, this)
@@ -31,9 +29,7 @@ class DSPersistentState : PersistentStateComponent<DSPersistentState> {
     }
 
     companion object {
-        fun getInstance(): DSPersistentState {
-            return ApplicationManager.getApplication().getService(DSPersistentState::class.java)
-        }
+        fun getInstance(): DSPersistentState = ApplicationManager.getApplication().getService(DSPersistentState::class.java)
     }
 
 }

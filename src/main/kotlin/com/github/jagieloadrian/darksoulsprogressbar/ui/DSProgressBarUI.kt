@@ -21,12 +21,17 @@ import javax.swing.plaf.basic.BasicProgressBarUI
 import kotlin.math.abs
 import kotlin.math.sin
 
+private const val CYCLE_DURATION_MS = 5000
+private const val REPAINT_INTERVAL_MS = 33L
+private const val BAR_HEIGHT = 20
+private const val FLIP_KEY = "ProgressBar.flip"
+private const val TRACK_COLOR_KEY = "ProgressBar.trackColor"
+
 class DSProgressBarUI : BasicProgressBarUI() {
 
     private val background: ImageIcon = ImageIcon(javaClass.getResource(BACKGROUND_PROGRESS_BAR_GIF))
     private var iconsToUse = DSPersistentState.getInstance().iconPaths
     private var chosenGif: ImageIcon = pickIcon()
-    private val cycleDurationMs = 5000
     private val startTime = System.currentTimeMillis()
 
     private val connection = ApplicationManager.getApplication().messageBus.connect().apply {
@@ -47,7 +52,7 @@ class DSProgressBarUI : BasicProgressBarUI() {
 
     override fun getPreferredSize(c: JComponent?): Dimension {
         val d: Dimension = super.getPreferredSize(c)
-        d.height = 20
+        d.height = BAR_HEIGHT
         return d
     }
 
@@ -55,7 +60,7 @@ class DSProgressBarUI : BasicProgressBarUI() {
         if (g == null || c == null) return
         c.accessibleContext?.accessibleName = this.javaClass.simpleName
         paintBar(g, c, fraction = 1.0, iconX = sweepX(c.width, c.height))
-        if (c.isShowing) c.repaint(33)
+        if (c.isShowing) c.repaint(REPAINT_INTERVAL_MS)
     }
 
     override fun paintDeterminate(g: Graphics?, c: JComponent?) {
@@ -69,7 +74,7 @@ class DSProgressBarUI : BasicProgressBarUI() {
         val h = c.height
         if (w <= 0 || h <= 0) return
         val shape = getRoundRectangle(w, h)
-        val flip = progressBar.getClientProperty("ProgressBar.flip") == true
+        val flip = progressBar.getClientProperty(FLIP_KEY) == true
         val fillW = (w * fraction).toInt()
         val fillX = if (flip) w - fillW else 0
 
@@ -78,7 +83,7 @@ class DSProgressBarUI : BasicProgressBarUI() {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             g2.clip(shape)
 
-            g2.color = UIManager.getColor("ProgressBar.trackColor") ?: progressBar.background
+            g2.color = UIManager.getColor(TRACK_COLOR_KEY) ?: progressBar.background
             g2.fill(shape)
 
             val fill = g2.create(fillX, 0, fillW, h) as Graphics2D
@@ -149,8 +154,8 @@ class DSProgressBarUI : BasicProgressBarUI() {
     private fun sweepX(availableWidth: Int, height: Int): Int {
         val icon = chosenGif
         val iconW = (icon.iconWidth * height / icon.iconHeight.toDouble()).toInt()
-        val elapsed = (System.currentTimeMillis() - startTime) % cycleDurationMs
-        val progress = elapsed.toDouble() / cycleDurationMs
+        val elapsed = (System.currentTimeMillis() - startTime) % CYCLE_DURATION_MS
+        val progress = elapsed.toDouble() / CYCLE_DURATION_MS
         return ((availableWidth - iconW) * abs(sin(progress * Math.PI))).toInt()
     }
 }

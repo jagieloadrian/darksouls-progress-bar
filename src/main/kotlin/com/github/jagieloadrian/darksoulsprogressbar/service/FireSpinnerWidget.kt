@@ -24,36 +24,24 @@ class FireSpinnerWidget : StatusBarWidget.Multiframe, StatusBarWidget.IconPresen
     )
     private val fireSpinner: ImageIcon = ImageIcon(javaClass.getResource(SMALL_BONFIRE_GIF))
 
-    override fun ID(): @NonNls String {
-        return CUSTOM_WIDGET_NAME
-    }
+    override fun ID(): @NonNls String = CUSTOM_WIDGET_NAME
 
-    override fun getPresentation(): StatusBarWidget.WidgetPresentation {
-        return this
-    }
+    override fun getPresentation(): StatusBarWidget.WidgetPresentation = this
 
-    override fun copy(): StatusBarWidget {
-        return FireSpinnerWidget()
-    }
+    override fun copy(): StatusBarWidget = FireSpinnerWidget()
 
-    override fun getIcon(): Icon {
-        return fireSpinner
-    }
+    override fun getIcon(): Icon = fireSpinner
 
-    override fun getTooltipText(): @NlsContexts.Tooltip String {
-        return CUSTOM_WIDGET_NAME
-    }
+    override fun getTooltipText(): @NlsContexts.Tooltip String = CUSTOM_WIDGET_NAME
 
-    override fun getClickConsumer(): Consumer<MouseEvent> {
-        return Consumer {
-            try {
-                val url = URI(soundtracks.random())
-                if (Desktop.isDesktopSupported()) {
-                    Desktop.getDesktop().browse(url)
-                }
-            } catch (e: Exception) {
-                thisLogger().warn("Cannot open soundtrack link", e)
+    override fun getClickConsumer(): Consumer<MouseEvent> = Consumer {
+        try {
+            val url = URI(soundtracks.random())
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().browse(url)
             }
+        } catch (e: Exception) {
+            thisLogger().warn("Cannot open soundtrack link", e)
         }
     }
 }
