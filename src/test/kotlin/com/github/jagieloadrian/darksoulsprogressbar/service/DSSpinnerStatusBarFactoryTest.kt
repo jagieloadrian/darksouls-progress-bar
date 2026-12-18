@@ -1,74 +1,56 @@
 package com.github.jagieloadrian.darksoulsprogressbar.service
 
 import com.github.jagieloadrian.darksoulsprogressbar.utils.Names.CUSTOM_WIDGET_NAME
-import com.intellij.openapi.project.Project
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.mockk
-import kotlinx.coroutines.CoroutineScope
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class DSSpinnerStatusBarFactoryTest {
+    private val factory = DSSpinnerStatusBarFactory()
 
-    lateinit var widgetBarFactory: DSSpinnerStatusBarFactory
+    @Test
+    fun `should return widget name when id is requested`() {
+        // when
+        val result = factory.id
 
-    @BeforeEach
-    fun setUp() {
-        widgetBarFactory = DSSpinnerStatusBarFactory()
+        // then
+        result shouldBe CUSTOM_WIDGET_NAME
     }
 
     @Test
-    fun `should return expected id`(){
-        //when
-        val actual = widgetBarFactory.id
+    fun `should return widget name when display name is requested`() {
+        // when
+        val result = factory.displayName
 
-        //then
-        actual shouldBe CUSTOM_WIDGET_NAME
+        // then
+        result shouldBe CUSTOM_WIDGET_NAME
     }
 
     @Test
-    fun `should return expected display name`(){
-        //when
-        val actual = widgetBarFactory.displayName
+    fun `should create FireSpinnerWidget when widget is requested`() {
+        // when
+        val result = factory.createWidget(mockk(), mockk())
 
-        //then
-        actual shouldBe CUSTOM_WIDGET_NAME
+        // then
+        result.shouldBeInstanceOf<FireSpinnerWidget>()
     }
 
     @Test
-    fun `should return new FireSpinnerWidget`(){
-        //given
-        val mockProject = mockk<Project>()
-        val mockScope = mockk<CoroutineScope>()
+    fun `should be enabled when default state is requested`() {
+        // when
+        val result = factory.isEnabledByDefault
 
-        //when
-        val actual = widgetBarFactory.createWidget(mockProject, mockScope)
-
-        //then
-        actual shouldNotBe null
-        actual.shouldBeInstanceOf<FireSpinnerWidget>()
+        // then
+        result shouldBe true
     }
 
     @Test
-    fun `should return true when isEnabledByDefault`(){
-        //when
-        val actual = widgetBarFactory.isEnabledByDefault
+    fun `should be available when project is given`() {
+        // when
+        val result = factory.isAvailable(mockk())
 
-        //then
-        actual shouldBe true
-    }
-
-    @Test
-    fun `should return true when isAvailable`(){
-        //given
-        val mockProject = mockk<Project>()
-
-        //when
-        val actual = widgetBarFactory.isAvailable(mockProject)
-
-        //then
-        actual shouldBe true
+        // then
+        result shouldBe true
     }
 }

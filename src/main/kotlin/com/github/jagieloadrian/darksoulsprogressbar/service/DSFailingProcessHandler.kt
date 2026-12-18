@@ -1,19 +1,17 @@
 package com.github.jagieloadrian.darksoulsprogressbar.service
 
 import com.github.jagieloadrian.darksoulsprogressbar.ui.TestFailureWindowUI
-import com.github.jagieloadrian.darksoulsprogressbar.ui.TestFailureWindowApi
 import com.intellij.execution.ExecutionListener
-import com.intellij.execution.ExecutionManager
+import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.components.Service
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.startup.ProjectActivity
+import com.intellij.openapi.components.service
 
-@Service
 class DSFailingProcessHandler(
-    private val window: TestFailureWindowApi = TestFailureWindowUI
+    private val showFailureWindow: () -> Unit = {
+        ApplicationManager.getApplication().invokeLater { service<TestFailureWindowUI>().show() }
+    },
 ) : ExecutionListener {
     override fun processTerminated(
         executorId: String,
@@ -21,20 +19,8 @@ class DSFailingProcessHandler(
         handler: ProcessHandler,
         exitCode: Int,
     ) {
-        if (shouldShowWindow(exitCode, executorId)) {
-            ApplicationManager.getApplication().invokeLater {
-                window.show()
-            }
+        if (exitCode != 0 && executorId == DefaultRunExecutor.EXECUTOR_ID) {
+            showFailureWindow()
         }
-    }
-
-    fun shouldShowWindow(exitCode: Int, executorId: String): Boolean = exitCode != 0 && executorId == "Run"
-}
-
-class TestFailureStartActivity(
-    private val handler: DSFailingProcessHandler = DSFailingProcessHandler()) : ProjectActivity {
-    override suspend fun execute(project: Project) {
-        val connection = project.messageBus.connect()
-        connection.subscribe(ExecutionManager.EXECUTION_TOPIC, handler)
     }
 }

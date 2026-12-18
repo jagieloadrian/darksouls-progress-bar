@@ -39,19 +39,23 @@ class DSPluginSettingUITest {
         @BeforeAll
         @JvmStatic
         fun `loading project into ide`() {
-            project = LocalProjectInfo(
-                Path("src/uiTest/resources/project/WebSocketEcho"),
-                isReusable = true, description = "Simple kotlin project with ktor"
-            )
-            run = Starter.newContext(
-                "Test Context",
-                TestCase(IdeProductProvider.IU, projectInfo = project)
-                    .withVersion("2025.3")
-            ).applyIf(true) {
-                val pluginPath = System.getProperty("path.to.build.plugin")
-                PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
-                this
-            }.runIdeWithDriver()
+            project =
+                LocalProjectInfo(
+                    Path("src/uiTest/resources/project/WebSocketEcho"),
+                    isReusable = true,
+                    description = "Simple kotlin project with ktor",
+                )
+            run =
+                Starter
+                    .newContext(
+                        "Test Context",
+                        TestCase(IdeProductProvider.IU, projectInfo = project)
+                            .withVersion("2025.3"),
+                    ).applyIf(true) {
+                        val pluginPath = System.getProperty("path.to.build.plugin")
+                        PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
+                        this
+                    }.runIdeWithDriver()
         }
 
         @AfterAll
@@ -62,7 +66,7 @@ class DSPluginSettingUITest {
     }
 
     @Test
-    fun `opening setting and check the ds settings tab behaviour and savings options`() {
+    fun `should keep icons disabled when settings are applied and reopened`() {
         run.driver.withContext {
             ideFrame {
                 waitForProjectOpen(1.minutes)
@@ -72,44 +76,44 @@ class DSPluginSettingUITest {
                 lateinit var switchedOffOptions: List<UiComponent>
                 settingsDialog {
                     openTreeSettingsSection(SETTINGS_NAME)
-                    //checking name on top of custom settings
                     val breadcrumbs = x(xQuery { byVisibleText(SETTINGS_NAME) })
                     breadcrumbs.getAllTexts().asString() shouldContain SETTINGS_NAME
-                    // Get info about options (list of checkboxes, all should be enabled
                     val options = getOptions()
                     val allOptions = options.size
-                    val enabledOptions = options
-                        .map { it.checkBox() }
-                        .count { it.isSelected() }
+                    val enabledOptions =
+                        options
+                            .map { it.checkBox() }
+                            .count { it.isSelected() }
                     allOptions shouldBe enabledOptions
-                    // switch off 3 randomly, selected should be less than all options
-                    switchedOffOptions = options
-                        .shuffled()
-                        .take(3)
+                    switchedOffOptions =
+                        options
+                            .shuffled()
+                            .take(3)
                     switchedOffOptions
                         .forEach { it.click() }
-                    val enabledOptionsAfterClick = options
-                        .map { it.checkBox() }
-                        .count { it.isSelected() }
+                    val enabledOptionsAfterClick =
+                        options
+                            .map { it.checkBox() }
+                            .count { it.isSelected() }
                     enabledOptionsAfterClick shouldNotBe allOptions
-                    //applied and ok custom settings
                     applyButton.click()
                     okButton.click()
                 }
 
-                //open again settings and check if the same options are disabled
                 openSettingsDialog()
                 settingsDialog {
                     openTreeSettingsSection(SETTINGS_NAME)
                     val newOptions = getOptions()
-                    val disabledOptions = newOptions
-                        .map { it.checkBox() }
-                        .filter { !it.isSelected() }
-                        .map { it.getParent() }
-                        .map { it.getAllTexts().asString() }
-                    disabledOptions shouldContainExactlyInAnyOrder switchedOffOptions.map {
-                        it.getParent().getAllTexts().asString()
-                    }
+                    val disabledOptions =
+                        newOptions
+                            .map { it.checkBox() }
+                            .filter { !it.isSelected() }
+                            .map { it.getParent() }
+                            .map { it.getAllTexts().asString() }
+                    disabledOptions shouldContainExactlyInAnyOrder
+                        switchedOffOptions.map {
+                            it.getParent().getAllTexts().asString()
+                        }
                 }
             }
         }
@@ -117,11 +121,11 @@ class DSPluginSettingUITest {
 
     private fun Finder.getOptions(): List<UiComponent> {
         val optionsContainer = x(xQuery { byAccessibleName(DS_PLUGIN_CONFIGURABLE_NAME) })
-        return optionsContainer.getAllVerticallyOrderedUiText()
+        return optionsContainer
+            .getAllVerticallyOrderedUiText()
             .flatten()
             .map {
                 x(xQuery { byVisibleText(it.text) })
             }
     }
-
 }

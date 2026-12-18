@@ -48,19 +48,23 @@ class DSProgressBarTest {
         @BeforeAll
         @JvmStatic
         fun `loading project into ide`() {
-            project = LocalProjectInfo(
-                Path("src/uiTest/resources/project/WebSocketEcho"),
-                isReusable = true, description = "Simple kotlin project with ktor"
-            )
-            run = Starter.newContext(
-                "Test Context",
-                TestCase(IdeProductProvider.IU, projectInfo = project)
-                    .withVersion("2025.3")
-            ).applyIf(true) {
-                val pluginPath = System.getProperty("path.to.build.plugin")
-                PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
-                this
-            }.runIdeWithDriver()
+            project =
+                LocalProjectInfo(
+                    Path("src/uiTest/resources/project/WebSocketEcho"),
+                    isReusable = true,
+                    description = "Simple kotlin project with ktor",
+                )
+            run =
+                Starter
+                    .newContext(
+                        "Test Context",
+                        TestCase(IdeProductProvider.IU, projectInfo = project)
+                            .withVersion("2025.3"),
+                    ).applyIf(true) {
+                        val pluginPath = System.getProperty("path.to.build.plugin")
+                        PluginConfigurator(this).installPluginFromPath(Paths.get(pluginPath))
+                        this
+                    }.runIdeWithDriver()
         }
 
         @AfterAll
@@ -68,12 +72,11 @@ class DSProgressBarTest {
         fun `closing ide after test`() {
             run.closeIdeAndWait()
         }
-
     }
 
     @Test
     @Order(1)
-    fun `check if the progress bar exist`() {
+    fun `should show custom progress bar when project is opened`() {
         run.driver.withContext {
             ideFrame {
                 waitForProjectOpen(1.minutes)
@@ -89,7 +92,7 @@ class DSProgressBarTest {
 
     @Test
     @Order(2)
-    fun `check if the status bar has custom widget`() {
+    fun `should show custom widget when status bar is visible`() {
         run.driver.withContext {
             ideFrame {
                 waitForProjectOpen(1.minutes)
@@ -106,7 +109,7 @@ class DSProgressBarTest {
 
     @Test
     @Order(3)
-    fun `should show screen with failing message`() {
+    fun `should show failure window when run configuration fails`() {
         run.driver.withContext {
             ideFrame {
                 waitForProjectOpen(1.minutes)
