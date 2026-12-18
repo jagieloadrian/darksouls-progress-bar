@@ -7,6 +7,7 @@ import com.intellij.openapi.application.Application
 import com.intellij.openapi.application.ApplicationManager
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -20,7 +21,13 @@ import javax.swing.JPanel
 class DSPluginConfigurableTest {
     private val persistence = mockk<DSPersistentState>(relaxed = true)
     private val configPanel = mockk<DSPluginConfiguratorApi>()
-    private val publisher = mockk<DSSettingsListener>(relaxed = true)
+    private val published = mutableListOf<DSPersistentState>()
+    private val publisher =
+        object : DSSettingsListener {
+            override fun settingsChanged(newState: DSPersistentState) {
+                published += newState
+            }
+        }
     private val application = mockk<Application>(relaxed = true)
 
     private lateinit var panelCheckBox1: JCheckBox
@@ -107,5 +114,47 @@ class DSPluginConfigurableTest {
         panelCheckBox1.isSelected shouldBe false
         panelCheckBox2.isSelected shouldBe true
         animationCheckBox.isSelected shouldBe true
+    }
+
+    @Test
+    fun `should be modified when animation checkbox is clicked`() {
+        // given
+        val configurable = DSPluginConfigurable(configPanel, persistence)
+        configurable.createComponent()
+
+        // when
+        animationCheckBox.doClick()
+
+        // then
+        configurable.isModified() shouldBe true
+    }
+
+    @Test
+    fun `should save selection and notify listeners when applied`() {
+        // given
+        val configurable = DSPluginConfigurable(configPanel, persistence)
+        configurable.createComponent()
+        panelCheckBox1.isSelected = true
+
+        // when
+        configurable.apply()
+
+        // then
+        verify { persistence.iconPaths = mutableSetOf("/icons/red.svg") }
+        verify { persistence.animateOnFailedBuild = false }
+        published.single() shouldBeSameInstanceAs persistence
+    }
+
+    @Test
+    fun `should reload animation setting when reset before component is created`() {
+        // given
+        val configurable = DSPluginConfigurable(configPanel, persistence)
+        every { persistence.animateOnFailedBuild } returns true
+
+        // when
+        configurable.reset()
+
+        // then
+        configurable.isModified() shouldBe false
     }
 }
