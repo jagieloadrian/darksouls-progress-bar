@@ -8,7 +8,6 @@ import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.util.NlsContexts
 import javax.swing.JCheckBox
 import javax.swing.JComponent
-import javax.swing.JPanel
 
 class DSPluginConfigurable(
     private val configPanel: DSPluginConfiguratorApi = DSPluginConfiguratorUI,
@@ -66,8 +65,3 @@ class DSPluginConfigurable(
         }
     }
 }
-
-data class ConfigPanelResult(
-    val panel: JPanel,
-    val animationCheckBox: JCheckBox,
-)

@@ -1,6 +1,6 @@
 package com.github.jagieloadrian.darksoulsprogressbar.utils
 
-data class Death(val gif: String, val sound: String)
+import com.github.jagieloadrian.darksoulsprogressbar.model.Death
 
 @Suppress("UNCHECKED_CAST")
 object Items {
